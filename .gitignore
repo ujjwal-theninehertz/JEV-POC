@@ -1,0 +1,7 @@
+node_modules
+web/dist
+.env
+data/results.jsonl
+data/reports/
+.DS_Store
+.claude/settings.local.json
