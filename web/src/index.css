@@ -155,6 +155,14 @@
   50% { background-position: 30% 40%, 70% 30%, 40% 60%, 0 0; }
   100% { background-position: 0% 0%, 100% 0%, 50% 100%, 0 0; }
 }
+@keyframes aurora {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+@keyframes sweep {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
 @keyframes beam {
   0% { left: -30%; }
   100% { left: 100%; }
@@ -242,6 +250,20 @@
     background-size: 28px 28px;
     mask-image: radial-gradient(ellipse at 70% 30%, black 20%, transparent 75%);
   }
+
+  /* Aurora hero (intent analyzer) */
+  .aurora {
+    background: linear-gradient(120deg, #0f172a, #3b0764 22%, #831843 45%, #134e4a 70%, #0c4a6e 90%, #0f172a);
+    background-size: 280% 280%;
+    animation: aurora 18s ease-in-out infinite;
+  }
+  .aurora-glow {
+    background:
+      radial-gradient(30% 50% at 15% 30%, rgba(217, 70, 239, 0.45), transparent 70%),
+      radial-gradient(30% 50% at 85% 20%, rgba(6, 182, 212, 0.4), transparent 70%),
+      radial-gradient(35% 55% at 55% 110%, rgba(245, 158, 11, 0.35), transparent 70%);
+  }
+  .sweep { position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(139, 92, 246, 0.18), transparent); animation: sweep 1.4s ease-in-out infinite; pointer-events: none; }
 
   /* Dark code panel used in both themes */
   .code-dark {

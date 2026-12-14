@@ -123,14 +123,16 @@ export function StatusPill({ record }: { record: TestRecord }) {
 }
 
 const ERROR_HELP: Record<string, { title: string; hint: string; icon: typeof KeyRound }> = {
-  authentication_error: { title: 'Authentication failed', hint: 'The API key is missing or invalid. Check TYPESAFE_API_KEY in the server .env.', icon: KeyRound },
+  authentication_error: { title: 'Authentication failed', hint: 'The API key for this model is missing or invalid (see the exact message below).', icon: KeyRound },
   permission_denied: { title: 'Permission denied', hint: 'The key is valid but cannot use this model or endpoint.', icon: ShieldAlert },
-  not_configured: { title: 'No API key configured', hint: 'Set TYPESAFE_API_KEY in the server .env and restart.', icon: KeyRound },
+  not_configured: { title: 'No API key configured', hint: 'See the message below for which key to set, then restart the server.', icon: KeyRound },
+  model_not_found: { title: 'Model not found', hint: 'The configured model name is not valid for this account. Check OPENAI_MODEL in the server .env.', icon: AlertTriangle },
   validation_error: { title: 'Request rejected (422)', hint: 'The request body failed validation. The message below names the field.', icon: AlertTriangle },
   rate_limited: { title: 'Rate limited (429)', hint: 'Retried with backoff and still limited. Lower concurrency and try again.', icon: Clock },
-  overloaded: { title: 'TypeSafe overloaded (529)', hint: 'A transient capacity error. Retrying shortly usually works.', icon: Clock },
-  timeout: { title: 'Timed out', hint: 'No response within 30 s.', icon: Clock },
-  network_error: { title: 'Network error', hint: 'Could not reach api.typesafe.ai from the local proxy.', icon: WifiOff },
+  overloaded: { title: 'Overloaded (529)', hint: 'A transient capacity error. Retrying shortly usually works.', icon: Clock },
+  timeout: { title: 'Timed out', hint: 'No response in time.', icon: Clock },
+  network_error: { title: 'Network error', hint: 'Could not reach the model API from the local proxy.', icon: WifiOff },
+  invalid_response: { title: "Model didn't return valid JSON", hint: 'The raw text it replied with is shown below.', icon: AlertTriangle },
 };
 
 export function ErrorPanel({ record }: { record: TestRecord }) {

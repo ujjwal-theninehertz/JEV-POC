@@ -1,10 +1,12 @@
 import './env.ts';
+import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import express, { type Request, type Response } from 'express';
 import { checkExpectation } from '../shared/evaluate.ts';
 import type { BatchRequest, Dataset, RunInput, ServerEvent, Suite, TestRecord } from '../shared/types.ts';
 import { type BatchHandle, JevConfig, runBatch, runTest } from './engine.ts';
+import { LlmConfig, runLlmTest } from './llm.ts';
 import { DATA_DIR, ResultStore } from './store.ts';
 
 const PORT = Number(process.env.PORT ?? 8787);
@@ -13,8 +15,13 @@ const HOST = process.env.HOST ?? '127.0.0.1';
 const store = new ResultStore();
 
 const cfg = new JevConfig();
+const llmCfg = new LlmConfig();
 const batches = new Map<string, BatchHandle>();
 const clients = new Set<Response>();
+
+function fullStatus() {
+  return { ...cfg.status(), llm: { configured: llmCfg.configured, model: llmCfg.model, priceInputPerMTok: llmCfg.priceIn, priceOutputPerMTok: llmCfg.priceOut } };
+}
 
 function broadcast(event: ServerEvent) {
   const payload = `data: ${JSON.stringify(event)}\n\n`;
@@ -50,7 +57,7 @@ app.use('/api', (req, res, next) => {
 app.use(express.json({ limit: '4mb' }));
 
 app.get('/api/status', (_req, res) => {
-  res.json(cfg.status());
+  res.json(fullStatus());
 });
 
 // Mode and default model only. There is deliberately no way to set an API key over HTTP.
@@ -58,7 +65,7 @@ app.post('/api/settings', (req, res) => {
   const { mode, defaultModel } = (req.body ?? {}) as { mode?: string; defaultModel?: string };
   if (mode === 'live' || mode === 'simulated') cfg.mode = mode;
   if (typeof defaultModel === 'string' && /^[A-Za-z0-9._-]{1,64}$/.test(defaultModel)) cfg.defaultModel = defaultModel;
-  const status = cfg.status();
+  const status = fullStatus();
   broadcast({ type: 'status', status });
   res.json(status);
 });
@@ -74,6 +81,47 @@ app.post('/api/run', async (req, res) => {
   store.add(record);
   broadcast({ type: 'record', record });
   res.json(record);
+});
+
+// Runs the identical (state, questions) through Jev and the configured LLM at the same time.
+// Each side is independent (Promise.allSettled): one failing never hides the other's result.
+app.post('/api/compare', async (req, res) => {
+  const body = req.body as { state?: unknown; questions?: unknown; label?: string };
+  const input: RunInput = { suite: 'compare', label: body.label, state: body.state as RunInput['state'], questions: body.questions as RunInput['questions'] };
+  const problem = checkRunInput(input);
+  if (problem) {
+    res.status(400).json({ error: problem });
+    return;
+  }
+  const pairId = randomUUID();
+  const [jevOutcome, llmOutcome] = await Promise.allSettled([runTest(input, cfg, { meta: { ...input.meta, pairId, engine: 'jev' } }), runLlmTest(input, llmCfg, { meta: { pairId, engine: 'llm' } })]);
+  const settle = (o: PromiseSettledResult<TestRecord>, engine: string): TestRecord =>
+    o.status === 'fulfilled'
+      ? o.value
+      : {
+          id: randomUUID(),
+          createdAt: new Date().toISOString(),
+          suite: 'compare',
+          source: 'live',
+          label: input.label,
+          meta: { pairId, engine },
+          request: { state: input.state, model: engine === 'jev' ? cfg.defaultModel : llmCfg.model, questions: input.questions },
+          status: 'error',
+          latencyMs: 0,
+          totalMs: 0,
+          retries: 0,
+          error: { type: 'internal_error', message: (o.reason as Error)?.message ?? String(o.reason) },
+          formatValid: false,
+          formatIssues: [],
+          pass: null,
+        };
+  const jev = settle(jevOutcome, 'jev');
+  const llm = settle(llmOutcome, 'llm');
+  store.add(jev);
+  store.add(llm);
+  broadcast({ type: 'record', record: jev });
+  broadcast({ type: 'record', record: llm });
+  res.json({ jev, llm });
 });
 
 app.post('/api/batch', (req, res) => {
@@ -195,7 +243,7 @@ if (fs.existsSync(dist)) {
 }
 
 app.listen(PORT, HOST, () => {
-  const s = cfg.status();
+  const s = fullStatus();
   console.log(
     `Jev POC API on http://${HOST}:${PORT}  ·  key=${s.keyHint ?? 'none (set TYPESAFE_API_KEY in .env)'}  ·  model=${s.defaultModel}`,
   );

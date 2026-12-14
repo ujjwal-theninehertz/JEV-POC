@@ -504,6 +504,7 @@ export function Modal({
   children,
   footer,
   wide,
+  full,
 }: {
   open: boolean;
   onClose: () => void;
@@ -511,7 +512,10 @@ export function Modal({
   subtitle?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
+  /** A bit wider than the default (good for a table or a comparison). */
   wide?: boolean;
+  /** A near-fullscreen panel with a fixed height, for content-heavy results. */
+  full?: boolean;
 }) {
   useEffect(() => {
     if (!open) return;
@@ -544,8 +548,8 @@ export function Modal({
             exit={{ opacity: 0, y: 16, scale: 0.98 }}
             transition={{ type: 'spring', stiffness: 380, damping: 32 }}
             className={clsx(
-              'relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl border border-line bg-surface shadow-pop sm:rounded-2xl',
-              wide ? 'sm:max-w-5xl' : 'sm:max-w-lg',
+              'relative flex w-full flex-col overflow-hidden rounded-t-2xl border border-line bg-surface shadow-pop sm:rounded-2xl',
+              full ? 'h-[94vh] sm:h-[90vh] sm:w-[95vw] sm:max-w-[1600px]' : clsx('max-h-[92vh]', wide ? 'sm:max-w-5xl' : 'sm:max-w-lg'),
             )}
           >
             <header className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">

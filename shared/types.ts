@@ -91,7 +91,9 @@ export type Suite =
   | 'inputs'
   | 'consistency'
   | 'dataset'
-  | 'fanout';
+  | 'fanout'
+  | 'intent'
+  | 'compare';
 
 export type Source = 'live' | 'simulated';
 
@@ -136,6 +138,10 @@ export interface TestRecord {
   response?: SystemOneResponse;
   error?: ApiErrorInfo;
   usage?: Usage;
+  /** Output tokens spent on hidden reasoning, where the provider reports it (e.g. OpenAI o-series/gpt-5-class models). Already included in usage.output_tokens. */
+  reasoningTokens?: number;
+  /** An LLM comparison record only: the model's own one-sentence justification per question id. Jev never produces this. */
+  llmReasons?: Record<string, string>;
   costUsd?: number;
   model?: string;
 
@@ -199,6 +205,13 @@ export interface ServerStatus {
   defaultModel: string;
   priceInputPerMTok: number;
   priceOutputPerMTok: number;
+  /** The LLM side of the Jev-vs-LLM comparison page. */
+  llm: {
+    configured: boolean;
+    model: string;
+    priceInputPerMTok: number;
+    priceOutputPerMTok: number;
+  };
 }
 
 /** Built-in dataset file format (data/dataset.json). */

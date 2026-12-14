@@ -7,12 +7,15 @@ export type Route =
   | 'noul'
   | 'score'
   | 'multi'
+  | 'intent'
+  | 'compare'
+  | 'compare-results'
   | 'inputs'
   | 'consistency'
   | 'dataset'
   | 'history';
 
-const ROUTES: Route[] = ['overview', 'playground', 'choice', 'noul', 'score', 'multi', 'inputs', 'consistency', 'dataset', 'history'];
+const ROUTES: Route[] = ['overview', 'playground', 'choice', 'noul', 'score', 'multi', 'intent', 'compare', 'compare-results', 'inputs', 'consistency', 'dataset', 'history'];
 
 function parse(): Route {
   const raw = window.location.hash.replace(/^#\/?/, '').split('?')[0];

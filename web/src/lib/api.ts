@@ -2,6 +2,8 @@ import type {
   BatchRequest,
   BatchStatus,
   Dataset,
+  JsonValue,
+  Questions,
   RunInput,
   ServerStatus,
   Source,
@@ -54,4 +56,6 @@ export const api = {
   results: () => call<TestRecord[]>('/api/results'),
   clear: (suite?: string) => call<{ ok: boolean }>(`/api/results${suite ? `?suite=${suite}` : ''}`, { method: 'DELETE' }),
   dataset: () => call<Dataset>('/api/dataset'),
+  compare: (body: { state: JsonValue; questions: Questions; label?: string }) =>
+    call<{ jev: TestRecord; llm: TestRecord }>('/api/compare', { method: 'POST', body: JSON.stringify(body) }),
 };

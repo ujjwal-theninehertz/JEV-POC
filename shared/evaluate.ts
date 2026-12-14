@@ -170,3 +170,32 @@ export function hash(s: string): string {
   }
   return (h >>> 0).toString(36);
 }
+
+/**
+ * Jev's own published confidence formulas (docs.typesafe.ai/confidence), applied here to an
+ * LLM's self-reported probabilities so both sides are scored by the identical formula — the
+ * LLM's number is never trusted as-is, only the probabilities it gives are used as input.
+ */
+export function choiceConfidence(probs: number[]): number {
+  const n = probs.length;
+  if (n < 2) return 1;
+  const top = Math.max(...probs);
+  return Math.max(0, Math.min(1, (n * top - 1) / (n - 1)));
+}
+
+export function scoreConfidence(probs: number[]): number {
+  const n = probs.length;
+  if (n < 2) return 1;
+  const peak = probs.indexOf(Math.max(...probs));
+  const spread = probs.reduce((sum, p, i) => sum + p * Math.abs(i - peak), 0);
+  const evenSpread = Array.from({ length: n }, (_, i) => Math.abs(i - (n - 1) / 2)).reduce((a, b) => a + b, 0) / n;
+  return Math.max(0, Math.min(1, 1 - spread / evenSpread));
+}
+
+/** Renormalizes to sum to 1; falls back to a uniform split if every value is zero or missing. */
+export function normalizeProbs(values: number[]): number[] {
+  const clamped = values.map((v) => (Number.isFinite(v) && v >= 0 ? v : 0));
+  const sum = clamped.reduce((a, b) => a + b, 0);
+  if (sum <= 0) return clamped.map(() => 1 / clamped.length);
+  return clamped.map((v) => v / sum);
+}

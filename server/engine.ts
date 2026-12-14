@@ -38,7 +38,8 @@ export class JevConfig {
     return process.env.TYPESAFE_API_KEY?.trim() || null;
   }
 
-  status(): ServerStatus {
+  /** The Jev side only; server/index.ts adds the `llm` field to complete a ServerStatus. */
+  status(): Omit<ServerStatus, 'llm'> {
     const key = this.apiKey;
     return {
       configured: Boolean(key),

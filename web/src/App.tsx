@@ -11,6 +11,9 @@ import { ConsistencyLab } from './pages/ConsistencyLab.tsx';
 import { DatasetLab } from './pages/DatasetLab.tsx';
 import { HistoryPage } from './pages/History.tsx';
 import { InputsLab } from './pages/InputsLab.tsx';
+import { CompareLab } from './pages/CompareLab.tsx';
+import { CompareResultsPage } from './pages/CompareResultsPage.tsx';
+import { IntentLab } from './pages/IntentLab.tsx';
 import { MultiLab } from './pages/MultiLab.tsx';
 import { NoulLab } from './pages/NoulLab.tsx';
 import { Overview } from './pages/Overview.tsx';
@@ -24,6 +27,9 @@ const PAGES = {
   noul: NoulLab,
   score: ScoreLab,
   multi: MultiLab,
+  intent: IntentLab,
+  compare: CompareLab,
+  'compare-results': CompareResultsPage,
   inputs: InputsLab,
   consistency: ConsistencyLab,
   dataset: DatasetLab,
